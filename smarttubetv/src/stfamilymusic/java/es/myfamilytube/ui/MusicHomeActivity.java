@@ -773,6 +773,9 @@ public class MusicHomeActivity extends MotherActivity {
         }
         StringBuilder text = new StringBuilder(L.t("Lista «") + name + L.t("» creada en el móvil") + ": "
                 + found + " / " + total + " " + L.t("canciones."));
+        if ("done_cut".equals(state)) {
+            text.append("\n\n").append(L.t("Por enlace Spotify solo da las 100 primeras canciones. Para la lista entera, usa el archivo CSV de Exportify (⋮ → «Importar de Spotify» → «¿Cómo consigo el archivo?»)."));
+        }
         ArrayList<String> missing = event.getStringArrayList("missing");
         if (missing != null && !missing.isEmpty()) {
             text.append("\n\n").append(L.t("No encontradas en YouTube:"));

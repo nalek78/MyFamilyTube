@@ -49,7 +49,9 @@ public final class SpotifyImport {
     private static final Pattern LINK = Pattern.compile(
             "open\\.spotify\\.com/(?:intl-[a-z]+/)?(?:embed/)?(playlist|album)/([A-Za-z0-9]{10,})");
     private static final String BROWSER = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
-    private static final int MAX_TRACKS = 500;
+    private static final int MAX_TRACKS = 2000;
+    /** Spotify's embed page only carries the first 100 songs of a list. */
+    public static final int LINK_LIMIT = 100;
 
     private SpotifyImport() {
     }

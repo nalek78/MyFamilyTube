@@ -1065,7 +1065,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 }
                 es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: «" + name + "» " + found + " de " + total);
                 mHandler.post(this::listsChanged);
-                importEvent("done", name, total, total, found, missing, null);
+                importEvent(link != null && total >= SpotifyImport.LINK_LIMIT ? "done_cut" : "done", name, total, total, found, missing, null);
             } finally {
                 mImporting = false;
             }
