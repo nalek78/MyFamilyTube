@@ -65,6 +65,16 @@ public final class SpotifyImport {
         return matcher.find() ? "https://open.spotify.com/embed/" + matcher.group(1) + "/" + matcher.group(2) : null;
     }
 
+    /** Where a list comes from, to find it again on the next import: «spotify:playlist:<id>». */
+    public static String sourceOfLink(String link) {
+        Matcher matcher = link != null ? LINK.matcher(link) : null;
+        return matcher != null && matcher.find() ? "spotify:" + matcher.group(1) + ":" + matcher.group(2) : null;
+    }
+
+    public static String sourceOfFile(String name) {
+        return "csv:" + (name != null ? name.trim().toLowerCase(Locale.ROOT) : "");
+    }
+
     /** Reads the public list or album. Throws with a message that can be shown if it can't. */
     static Result fromLink(String link) throws Exception {
         String embed = findLink(link);

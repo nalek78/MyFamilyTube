@@ -644,6 +644,31 @@ public class MusicHomeActivity extends MotherActivity {
      * 100 songs from Spotify's embed page.
      */
     private void importSpotifyLink(String link) {
+        askUpdate(es.myfamilytube.auto.SpotifyImport.sourceOfLink(link), update -> importSpotifyLink(link, update));
+    }
+
+    private interface UpdateChoice {
+        void chosen(boolean update);
+    }
+
+    /** That list was imported before: update it, or make another one? */
+    private void askUpdate(String source, UpdateChoice then) {
+        String id = es.myfamilytube.auto.LocalLists.idBySource(this, source);
+        if (id == null) {
+            then.chosen(false);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("Importar de Spotify"))
+                .setMessage(L.t("Ya importaste esta lista («") + es.myfamilytube.auto.LocalLists.name(this, id)
+                        + L.t("»). ¿La actualizo con lo que tiene ahora en Spotify?"))
+                .setPositiveButton(L.t("Actualizar la que tengo"), (d, w) -> then.chosen(true))
+                .setNeutralButton(L.t("Crear otra"), (d, w) -> then.chosen(false))
+                .setNegativeButton(L.t("Cancelar"), null)
+                .show();
+    }
+
+    private void importSpotifyLink(String link, boolean update) {
         if (mController == null) {
             Toast.makeText(this, L.t("La música todavía se está abriendo. Prueba en un momento."), Toast.LENGTH_LONG).show();
             return;
@@ -667,9 +692,9 @@ public class MusicHomeActivity extends MotherActivity {
                 return;
             }
             if (tracks != null && tracks.length() > 0) {
-                startImport(null, null, name, tracks.toString());
+                startImport(link, null, name, tracks.toString(), update);
             } else {
-                startImport(link, null, null, null); // the first 100
+                startImport(link, null, null, null, update); // the first 100
             }
         });
     }
@@ -725,7 +750,9 @@ public class MusicHomeActivity extends MotherActivity {
             while (in != null && (read = in.read(buffer)) != -1 && out.size() < 3_000_000) {
                 out.write(buffer, 0, read);
             }
-            startImport(null, out.toString("UTF-8"), name, null);
+            String csv = out.toString("UTF-8");
+            String fileName = name;
+            askUpdate(es.myfamilytube.auto.SpotifyImport.sourceOfFile(fileName), update -> startImport(null, csv, fileName, null, update));
         } catch (Exception e) {
             Toast.makeText(this, L.t("No se ha podido leer el archivo"), Toast.LENGTH_LONG).show();
         }
@@ -758,7 +785,7 @@ public class MusicHomeActivity extends MotherActivity {
                 .show();
     }
 
-    private void startImport(String link, String csv, String name, String json) {
+    private void startImport(String link, String csv, String name, String json, boolean update) {
         if (mController == null) {
             Toast.makeText(this, L.t("La música todavía se está abriendo. Prueba en un momento."), Toast.LENGTH_LONG).show();
             return;
@@ -768,6 +795,7 @@ public class MusicHomeActivity extends MotherActivity {
         extras.putString("csv", csv);
         extras.putString("name", name);
         extras.putString("json", json);
+        extras.putBoolean("update", update);
         mController.getTransportControls().sendCustomAction(CarMusicService.ACTION_IMPORT_SPOTIFY, extras);
         mImportDialog = new AlertDialog.Builder(this)
                 .setTitle(L.t("Importando de Spotify"))
@@ -807,8 +835,8 @@ public class MusicHomeActivity extends MotherActivity {
                     .setPositiveButton(L.t("Aceptar"), null).show();
             return;
         }
-        StringBuilder text = new StringBuilder(L.t("Lista «") + name + L.t("» creada en el móvil") + ": "
-                + found + " / " + total + " " + L.t("canciones."));
+        StringBuilder text = new StringBuilder(L.t("Lista «") + name + ("updated".equals(state) ? L.t("» actualizada")
+                : L.t("» creada en el móvil")) + ": " + found + " / " + total + " " + L.t("canciones."));
         if ("done_cut".equals(state)) {
             text.append("\n\n").append(L.t("Por enlace Spotify solo da las 100 primeras canciones. Para la lista entera, usa el archivo CSV de Exportify (⋮ → «Importar de Spotify» → «¿Cómo consigo el archivo?»)."));
         }
@@ -823,7 +851,7 @@ public class MusicHomeActivity extends MotherActivity {
             }
         }
         new AlertDialog.Builder(this)
-                .setTitle(L.t("Importación terminada"))
+                .setTitle("updated".equals(state) ? L.t("Lista actualizada") : L.t("Importación terminada"))
                 .setMessage(text)
                 .setPositiveButton(L.t("Aceptar"), null)
                 .show();
@@ -1254,10 +1282,16 @@ public class MusicHomeActivity extends MotherActivity {
             return true;
         }
         if (id.startsWith(MusicListsMenu.LOCAL)) { // a list on the phone
+            String spotify = es.myfamilytube.auto.LocalLists.linkOf(this, id.substring(MusicListsMenu.LOCAL.length()));
+            String[] options = spotify != null
+                    ? new String[] {L.t("Cambiar nombre"), L.t("Borrar lista"), L.t("Actualizar desde Spotify")}
+                    : new String[] {L.t("Cambiar nombre"), L.t("Borrar lista")};
             new AlertDialog.Builder(this)
                     .setTitle(name)
-                    .setItems(new String[] {L.t("Cambiar nombre"), L.t("Borrar lista")}, (dialog, which) -> {
-                        if (which == 0) {
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 2) {
+                            importSpotifyLink(spotify, true);
+                        } else if (which == 0) {
                             listsMenu().rename(id, name.toString());
                         } else {
                             listsMenu().delete(id, name.toString(), () -> {

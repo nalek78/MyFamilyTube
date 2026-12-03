@@ -142,6 +142,137 @@ public final class LocalLists {
         write(context, kept);
     }
 
+    // ---------------------------------------------------------------- lists imported from Spotify
+
+    /** The same Spotify song (artist and title, written however): to know it on the next import. */
+    static String songKey(String artist, String title) {
+        return MusicArt.normalize(artist) + "|" + MusicArt.normalize(title);
+    }
+
+    /** The list imported from that source («spotify:playlist:<id>», «csv:<name>»), or null. */
+    public static synchronized String idBySource(Context context, String source) {
+        if (source == null) {
+            return null;
+        }
+        JSONArray lists = read(context);
+        for (int i = 0; i < lists.length(); i++) {
+            JSONObject list = lists.optJSONObject(i);
+            if (list != null && source.equals(list.optString("source"))) {
+                return list.optString("id");
+            }
+        }
+        return null;
+    }
+
+    /** The Spotify link a list was imported from (to update it), or null. */
+    public static synchronized String linkOf(Context context, String id) {
+        JSONObject list = find(read(context), id);
+        String link = list != null ? list.optString("link", "") : "";
+        return link.isEmpty() ? null : link;
+    }
+
+    public static synchronized boolean isImported(Context context, String id) {
+        JSONObject list = find(read(context), id);
+        return list != null && !list.optString("source", "").isEmpty();
+    }
+
+    static synchronized void setSource(Context context, String id, String source, String link) {
+        JSONArray lists = read(context);
+        JSONObject list = find(lists, id);
+        if (list == null) {
+            return;
+        }
+        try {
+            list.put("source", source);
+            if (link != null) {
+                list.put("link", link);
+            }
+        } catch (Exception e) {
+            return;
+        }
+        write(context, lists);
+    }
+
+    /** The songs that came from Spotify, by their song key (with the video found for each). */
+    static synchronized java.util.Map<String, JSONObject> imported(Context context, String id) {
+        java.util.Map<String, JSONObject> result = new java.util.HashMap<>();
+        JSONObject list = find(read(context), id);
+        JSONArray songs = list != null ? list.optJSONArray("songs") : null;
+        for (int i = 0; songs != null && i < songs.length(); i++) {
+            JSONObject song = songs.optJSONObject(i);
+            if (song != null && !song.optString("k", "").isEmpty()) {
+                result.put(song.optString("k"), song);
+            }
+        }
+        return result;
+    }
+
+    static JSONObject song(String videoId, String title, String artist, String image, String key) {
+        try {
+            return new JSONObject().put("v", videoId).put("t", title != null ? title : "").put("a", artist != null ? artist : "")
+                    .put("i", image != null ? image : "").put("k", key);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Adds one imported song at the end (while a new list is being imported). */
+    static synchronized void addImported(Context context, String id, JSONObject song) {
+        JSONArray lists = read(context);
+        JSONObject list = find(lists, id);
+        if (list == null || song == null) {
+            return;
+        }
+        JSONArray songs = list.optJSONArray("songs");
+        if (songs == null) {
+            songs = new JSONArray();
+            try {
+                list.put("songs", songs);
+            } catch (Exception e) {
+                return;
+            }
+        }
+        for (int i = 0; i < songs.length(); i++) {
+            if (song.optString("v").equals(songs.optJSONObject(i).optString("v"))) {
+                return; // two Spotify songs gave the same video
+            }
+        }
+        songs.put(song);
+        write(context, lists);
+    }
+
+    /**
+     * After updating from Spotify: its songs, in its order; then the songs added by hand in the
+     * app (they have no song key), as they were.
+     */
+    static synchronized void replaceImported(Context context, String id, List<JSONObject> fromSpotify) {
+        JSONArray lists = read(context);
+        JSONObject list = find(lists, id);
+        if (list == null) {
+            return;
+        }
+        JSONArray old = list.optJSONArray("songs");
+        JSONArray songs = new JSONArray();
+        java.util.Set<String> videos = new java.util.HashSet<>();
+        for (JSONObject song : fromSpotify) {
+            if (song != null && videos.add(song.optString("v"))) {
+                songs.put(song);
+            }
+        }
+        for (int i = 0; old != null && i < old.length(); i++) {
+            JSONObject song = old.optJSONObject(i);
+            if (song != null && song.optString("k", "").isEmpty() && videos.add(song.optString("v"))) {
+                songs.put(song);
+            }
+        }
+        try {
+            list.put("songs", songs);
+        } catch (Exception e) {
+            return;
+        }
+        write(context, lists);
+    }
+
     public static synchronized boolean contains(Context context, String id, String videoId) {
         JSONObject list = find(read(context), id);
         JSONArray songs = list != null ? list.optJSONArray("songs") : null;

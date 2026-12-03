@@ -1015,7 +1015,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
      * Reads the Spotify list (link or CSV), looks for each song in YouTube and makes a list on the
      * phone with what was found. One import at a time; it goes on even if the screen is closed.
      */
-    private void importSpotify(String link, String csv, String json, String fileName) {
+    private void importSpotify(String link, String csv, String json, String fileName, boolean update) {
         if (mImporting) {
             importEvent("error", null, 0, 0, 0, null, "busy");
             return;
@@ -1036,37 +1036,69 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                     importEvent("error", list.name, 0, 0, 0, null, "empty");
                     return;
                 }
-                String name = list.name;
-                if (LocalLists.idOf(this, name) != null) {
-                    name = name + " (Spotify)";
+                String source = link != null ? SpotifyImport.sourceOfLink(link) : SpotifyImport.sourceOfFile(fileName);
+                String id = update ? LocalLists.idBySource(this, source) : null;
+                String name;
+                java.util.Map<String, org.json.JSONObject> known = new java.util.HashMap<>();
+                if (id != null) { // updating: what was found last time isn't looked for again
+                    name = LocalLists.name(this, id);
+                    known = LocalLists.imported(this, id);
+                } else {
+                    name = list.name;
+                    if (LocalLists.idOf(this, name) != null) {
+                        name = name + " (Spotify)";
+                    }
+                    id = LocalLists.create(this, name);
+                    if (id != null) {
+                        LocalLists.setSource(this, id, source, link);
+                    }
                 }
-                String id = LocalLists.create(this, name);
+                boolean updating = update && !known.isEmpty();
                 int total = list.tracks.size();
                 int found = 0;
+                int reused = 0;
                 ArrayList<String> missing = new ArrayList<>();
+                List<org.json.JSONObject> songs = new ArrayList<>();
                 importEvent("progress", name, 0, total, 0, null, null);
                 for (int i = 0; i < total; i++) {
                     SpotifyImport.Track track = list.tracks.get(i);
-                    Video video = null;
-                    try {
-                        video = findOnYouTube(track);
-                    } catch (Exception e) {
-                        // not found (or no connection for a moment)
+                    String key = LocalLists.songKey(track.artist, track.title);
+                    org.json.JSONObject song = known.get(key);
+                    if (song != null) {
+                        reused++;
+                    } else {
+                        Video video = null;
+                        try {
+                            video = findOnYouTube(track);
+                        } catch (Exception e) {
+                            // not found (or no connection for a moment)
+                        }
+                        if (video != null) {
+                            song = LocalLists.song(video.videoId, track.title, track.artist, video.getCardImageUrl(), key);
+                        }
                     }
-                    if (video != null && id != null) {
-                        LocalLists.add(this, id, video.videoId, track.title, track.artist, video.getCardImageUrl());
+                    if (song != null) {
+                        songs.add(song);
                         found++;
+                        if (!updating && id != null) {
+                            LocalLists.addImported(this, id, song); // a new list fills while you look at it
+                        }
                     } else {
                         missing.add(track.artist.isEmpty() ? track.title : track.artist + " – " + track.title);
                     }
                     importEvent("progress", name, i + 1, total, found, null, null);
-                    if (i % 10 == 9) {
-                        mHandler.post(this::listsChanged); // the list fills while you look at it
+                    if (!updating && i % 10 == 9) {
+                        mHandler.post(this::listsChanged);
                     }
                 }
-                es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: «" + name + "» " + found + " de " + total);
+                if (id != null) {
+                    LocalLists.replaceImported(this, id, songs); // Spotify's order; the ones added by hand stay
+                }
+                es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: «" + name + "» " + found + " de " + total
+                        + (updating ? " (actualizada, " + reused + " ya estaban)" : ""));
                 mHandler.post(this::listsChanged);
-                importEvent(json == null && link != null && total >= SpotifyImport.LINK_LIMIT ? "done_cut" : "done", name, total, total, found, missing, null);
+                importEvent(json == null && link != null && total >= SpotifyImport.LINK_LIMIT ? "done_cut" : updating ? "updated" : "done",
+                        name, total, total, found, missing, null);
             } finally {
                 mImporting = false;
             }
@@ -2619,7 +2651,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             } else if (ACTION_PREFS_CHANGED.equals(action)) {
                 refreshSuggestions();
             } else if (ACTION_IMPORT_SPOTIFY.equals(action) && extras != null) {
-                importSpotify(extras.getString("link"), extras.getString("csv"), extras.getString("json"), extras.getString("name"));
+                importSpotify(extras.getString("link"), extras.getString("csv"), extras.getString("json"), extras.getString("name"),
+                        extras.getBoolean("update"));
             } else if (ACTION_LANGUAGE_CHANGED.equals(action)) {
                 mChildren.clear();
                 mChildrenTime.clear();
