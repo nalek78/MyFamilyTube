@@ -503,6 +503,14 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
         }
         tabs.add(tab(TAB_FOR_YOU, L.t("Para ti"), R.drawable.mobile_ic_home, STYLE_GRID, STYLE_LIST));
         tabs.add(tab(TAB_LISTS, L.t("Tus listas"), R.drawable.mobile_ic_library, STYLE_GRID, STYLE_LIST)); // always second
+        // then the lists you listen to most
+        for (ListPlays.Entry list : ListPlays.top(this, MAX_TABS - tabs.size())) {
+            if (list.id.startsWith(PLAYLIST) && !hasAccount()) {
+                continue; // a YouTube list needs the account
+            }
+            tabs.add(tab(list.id, list.name, R.drawable.mobile_ic_library, STYLE_GRID, STYLE_LIST));
+        }
+        // still room (few lists listened to yet): what you listen to most
         MusicTaste taste = taste();
         List<MusicTaste.Entry> artists = taste.topArtists(3);
         List<MusicTaste.Entry> genres = taste.topGenres(2);
@@ -1160,6 +1168,17 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
         stale.add(TAB_LISTS);
         stale.add(TAB_FOR_YOU);
         stale.add(HIDDEN_LISTS);
+        List<MediaItem> tabs = mTabs;
+        if (tabs != null) { // a list shown as a tab may have been renamed or deleted
+            for (MediaItem tab : tabs) {
+                String id = tab.getMediaId();
+                if (id != null && (id.startsWith(LOCAL_LIST) || id.startsWith(PLAYLIST))) {
+                    mTabs = null;
+                    notifyChildrenChanged(ROOT);
+                    break;
+                }
+            }
+        }
         for (String id : stale) {
             mChildren.remove(id);
             mChildrenTime.remove(id);
@@ -1722,7 +1741,13 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
         return new MediaItem(songDescription(VIDEO + video.videoId + "@" + listKey, video, extras), MediaItem.FLAG_PLAYABLE);
     }
 
+    /** The names of YouTube lists shown, to name them in the tabs of the most listened. */
+    private final java.util.Map<String, String> mListTitles = new java.util.concurrent.ConcurrentHashMap<>();
+
     private MediaItem browsable(String id, String title, String subtitle, Uri icon, String groupTitle, int playableStyle) {
+        if (id != null && title != null && id.startsWith(PLAYLIST)) {
+            mListTitles.put(id, title);
+        }
         Bundle extras = new Bundle();
         extras.putInt(STYLE_PLAYABLE, playableStyle);
         if (groupTitle != null) {
@@ -1755,6 +1780,11 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
     // ---------------------------------------------------------------- playback
 
     private void playFromList(String listKey, String videoId) {
+        if (listKey != null && (listKey.startsWith(LOCAL_LIST) || listKey.startsWith(PLAYLIST))) {
+            String listName = listKey.startsWith(LOCAL_LIST) ? LocalLists.name(this, listKey.substring(LOCAL_LIST.length()))
+                    : mListTitles.get(listKey);
+            ListPlays.record(this, listKey, listName);
+        }
         List<Video> queue = mLists.get(listKey);
         Video start = null;
         if (queue != null) {
