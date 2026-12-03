@@ -1015,7 +1015,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
      * Reads the Spotify list (link or CSV), looks for each song in YouTube and makes a list on the
      * phone with what was found. One import at a time; it goes on even if the screen is closed.
      */
-    private void importSpotify(String link, String csv, String fileName) {
+    private void importSpotify(String link, String csv, String json, String fileName) {
         if (mImporting) {
             importEvent("error", null, 0, 0, 0, null, "busy");
             return;
@@ -1025,7 +1025,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             try {
                 SpotifyImport.Result list;
                 try {
-                    list = link != null ? SpotifyImport.fromLink(link) : SpotifyImport.fromCsv(fileName, csv);
+                    list = json != null ? SpotifyImport.fromJson(fileName, json)
+                            : link != null ? SpotifyImport.fromLink(link) : SpotifyImport.fromCsv(fileName, csv);
                 } catch (Exception e) {
                     es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: no se pudo leer la lista: " + e);
                     importEvent("error", null, 0, 0, 0, null, link != null ? "link" : "csv");
@@ -1065,7 +1066,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 }
                 es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: «" + name + "» " + found + " de " + total);
                 mHandler.post(this::listsChanged);
-                importEvent(link != null && total >= SpotifyImport.LINK_LIMIT ? "done_cut" : "done", name, total, total, found, missing, null);
+                importEvent(json == null && link != null && total >= SpotifyImport.LINK_LIMIT ? "done_cut" : "done", name, total, total, found, missing, null);
             } finally {
                 mImporting = false;
             }
@@ -2618,7 +2619,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             } else if (ACTION_PREFS_CHANGED.equals(action)) {
                 refreshSuggestions();
             } else if (ACTION_IMPORT_SPOTIFY.equals(action) && extras != null) {
-                importSpotify(extras.getString("link"), extras.getString("csv"), extras.getString("name"));
+                importSpotify(extras.getString("link"), extras.getString("csv"), extras.getString("json"), extras.getString("name"));
             } else if (ACTION_LANGUAGE_CHANGED.equals(action)) {
                 mChildren.clear();
                 mChildrenTime.clear();

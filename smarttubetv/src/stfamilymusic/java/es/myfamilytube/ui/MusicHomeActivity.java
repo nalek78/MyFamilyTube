@@ -633,10 +633,45 @@ public class MusicHomeActivity extends MotherActivity {
                         Toast.makeText(this, L.t("Eso no parece un enlace de una lista o álbum de Spotify"), Toast.LENGTH_LONG).show();
                         return;
                     }
-                    startImport(link, null, null);
+                    importSpotifyLink(link);
                 })
                 .setNegativeButton(L.t("Cancelar"), null)
                 .show();
+    }
+
+    /**
+     * The whole list, as a browser sees it (hidden web page); if that can't read it, the first
+     * 100 songs from Spotify's embed page.
+     */
+    private void importSpotifyLink(String link) {
+        if (mController == null) {
+            Toast.makeText(this, L.t("La música todavía se está abriendo. Prueba en un momento."), Toast.LENGTH_LONG).show();
+            return;
+        }
+        SpotifyWebReader reader = new SpotifyWebReader(this);
+        AlertDialog reading = new AlertDialog.Builder(this)
+                .setTitle(L.t("Importando de Spotify"))
+                .setMessage(L.t("Leyendo la lista…"))
+                .setNegativeButton(L.t("Cancelar"), (d, w) -> reader.cancel())
+                .setCancelable(false)
+                .show();
+        reader.read(link, (count, total) -> {
+            if (reading.isShowing()) {
+                reading.setMessage(L.t("Leyendo la lista…") + " " + count + (total > 0 ? " / " + total : ""));
+            }
+        }, (name, tracks) -> {
+            if (reading.isShowing()) {
+                reading.dismiss();
+            }
+            if (isFinishing()) {
+                return;
+            }
+            if (tracks != null && tracks.length() > 0) {
+                startImport(null, null, name, tracks.toString());
+            } else {
+                startImport(link, null, null, null); // the first 100
+            }
+        });
     }
 
     private void pickSpotifyFile() {
@@ -690,7 +725,7 @@ public class MusicHomeActivity extends MotherActivity {
             while (in != null && (read = in.read(buffer)) != -1 && out.size() < 3_000_000) {
                 out.write(buffer, 0, read);
             }
-            startImport(null, out.toString("UTF-8"), name);
+            startImport(null, out.toString("UTF-8"), name, null);
         } catch (Exception e) {
             Toast.makeText(this, L.t("No se ha podido leer el archivo"), Toast.LENGTH_LONG).show();
         }
@@ -718,12 +753,12 @@ public class MusicHomeActivity extends MotherActivity {
         new AlertDialog.Builder(this)
                 .setTitle(L.t("Importar de Spotify"))
                 .setMessage(L.t("¿Importar esta lista de Spotify a una lista en el móvil?"))
-                .setPositiveButton(L.t("Importar"), (d, w) -> startImport(link, null, null))
+                .setPositiveButton(L.t("Importar"), (d, w) -> importSpotifyLink(link))
                 .setNegativeButton(L.t("Cancelar"), null)
                 .show();
     }
 
-    private void startImport(String link, String csv, String name) {
+    private void startImport(String link, String csv, String name, String json) {
         if (mController == null) {
             Toast.makeText(this, L.t("La música todavía se está abriendo. Prueba en un momento."), Toast.LENGTH_LONG).show();
             return;
@@ -732,6 +767,7 @@ public class MusicHomeActivity extends MotherActivity {
         extras.putString("link", link);
         extras.putString("csv", csv);
         extras.putString("name", name);
+        extras.putString("json", json);
         mController.getTransportControls().sendCustomAction(CarMusicService.ACTION_IMPORT_SPOTIFY, extras);
         mImportDialog = new AlertDialog.Builder(this)
                 .setTitle(L.t("Importando de Spotify"))

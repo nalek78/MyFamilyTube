@@ -148,6 +148,19 @@ public final class SpotifyImport {
         return null;
     }
 
+    /** Songs already read (the whole list, from the web page): [{title, artist, durationMs}]. */
+    public static Result fromJson(String name, String json) throws Exception {
+        JSONArray array = new JSONArray(json);
+        List<Track> tracks = new ArrayList<>();
+        for (int i = 0; i < array.length() && tracks.size() < MAX_TRACKS; i++) {
+            JSONObject item = array.getJSONObject(i);
+            if (!item.optString("title").isEmpty()) {
+                tracks.add(new Track(item.optString("title"), firstArtist(item.optString("artist")), item.optLong("durationMs")));
+            }
+        }
+        return new Result(TextUtils.isEmpty(name) ? "Spotify" : name, tracks);
+    }
+
     /** Exportify / TuneMyMusic / Soundiiz CSV: finds the title and artist columns by their names. */
     public static Result fromCsv(String name, String csv) throws Exception {
         List<List<String>> rows = parseCsv(csv);

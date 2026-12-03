@@ -317,4 +317,6 @@ dependencies {
 
     // My Family Music: send the music to a Chromecast (Google Cast)
     stfamilymusicImplementation 'com.google.android.gms:play-services-cast-framework:21.4.0'
+    // ZigoMusic: read whole Spotify lists in a hidden web page (script at document start)
+    stfamilymusicImplementation 'androidx.webkit:webkit:1.7.0'
 }
