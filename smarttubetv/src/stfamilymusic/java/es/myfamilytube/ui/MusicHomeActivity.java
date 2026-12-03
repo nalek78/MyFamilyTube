@@ -1022,6 +1022,15 @@ public class MusicHomeActivity extends MotherActivity {
     }
 
     private void openTab(MediaItem tab) {
+        if ("tab:lists".equals(tab.getMediaId()) && !mStack.isEmpty()) {
+            // «Tus listas» opens as its own screen (back returns to where you were)
+            while (mStack.size() > 1) {
+                mStack.remove(mStack.size() - 1);
+            }
+            mStack.add(new Place(tab.getMediaId(), tab.getDescription().getTitle(), null, null));
+            load(tab.getMediaId());
+            return;
+        }
         mStack.clear();
         mStack.add(new Place(tab.getMediaId(), tab.getDescription().getTitle(), null, null));
         drawTabs();

@@ -502,6 +502,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             return mTabs;
         }
         tabs.add(tab(TAB_FOR_YOU, L.t("Para ti"), R.drawable.mobile_ic_home, STYLE_GRID, STYLE_LIST));
+        tabs.add(tab(TAB_LISTS, L.t("Tus listas"), R.drawable.mobile_ic_library, STYLE_GRID, STYLE_LIST)); // always second
         MusicTaste taste = taste();
         List<MusicTaste.Entry> artists = taste.topArtists(3);
         List<MusicTaste.Entry> genres = taste.topGenres(2);
@@ -517,9 +518,6 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             if (tabs.size() < MAX_TABS) {
                 tabs.add(item);
             }
-        }
-        if (tabs.size() < MAX_TABS) {
-            tabs.add(tab(TAB_LISTS, L.t("Tus listas"), R.drawable.mobile_ic_library, STYLE_GRID, STYLE_LIST));
         }
         if (tabs.size() < MAX_TABS) {
             tabs.add(tab(TAB_CHANNELS, L.t("Canales"), R.drawable.mobile_ic_subs, STYLE_GRID, STYLE_LIST));
