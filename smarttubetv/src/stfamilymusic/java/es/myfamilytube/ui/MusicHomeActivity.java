@@ -68,6 +68,7 @@ public class MusicHomeActivity extends MotherActivity {
     private static final String HIDDEN_LISTS = "hidden:lists";
     private static final String GROUP_HINT = "android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT";
     private static final int REQUEST_VOICE = 4901;
+    private static final int REQUEST_SPOTIFY_FILE = 4902;
     private static final int BG = 0xFF101114;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -113,6 +114,13 @@ public class MusicHomeActivity extends MotherActivity {
     private TextView mModeVideo;
     /** «Vídeo» chosen; the picture plays only while the full player is on screen. */
     private boolean mVideoWanted;
+    private MusicSplash mSplash;
+
+    private void hideSplash() {
+        if (mSplash != null) {
+            mSplash.hide();
+        }
+    }
     private android.widget.ImageView mPlayerShuffle;
     private boolean mVideoOn; // the picture is on screen
     private boolean mPlayingNow;
@@ -183,6 +191,12 @@ public class MusicHomeActivity extends MotherActivity {
         L.init(this);
         setContentView(R.layout.music_home);
         L.translate(findViewById(android.R.id.content)); // the layout's texts in the chosen language
+        getWindow().setBackgroundDrawableResource(R.color.family_bg); // the start icon was only for the launch
+        if (savedInstanceState == null) {
+            mSplash = new MusicSplash(this);
+            mSplash.show();
+            handleShared(getIntent());
+        }
         findViews();
 
         ViewGroup root = findViewById(R.id.music_root);
@@ -541,8 +555,8 @@ public class MusicHomeActivity extends MotherActivity {
 
     /** ⋮: what can be changed, and the information. */
     private void showMoreMenu() {
-        String[] options = {L.t("Cuenta de Google"), L.t("Tus gustos"), L.t("Idioma") + " · " + currentLanguageName(),
-                L.t("Diagnóstico"), L.t("Información y privacidad")};
+        String[] options = {L.t("Cuenta de Google"), L.t("Tus gustos"), L.t("Importar de Spotify"),
+                L.t("Idioma") + " · " + currentLanguageName(), L.t("Diagnóstico"), L.t("Información y privacidad")};
         new AlertDialog.Builder(this)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
@@ -553,9 +567,12 @@ public class MusicHomeActivity extends MotherActivity {
                             askTastes();
                             break;
                         case 2:
-                            chooseLanguage();
+                            importFromSpotify();
                             break;
                         case 3:
+                            chooseLanguage();
+                            break;
+                        case 4:
                             FamilyDiagnosticsDialog.show(this);
                             break;
                         default:
@@ -563,6 +580,221 @@ public class MusicHomeActivity extends MotherActivity {
                     }
                 })
                 .show();
+    }
+
+    // ---------------------------------------------------------------- importing Spotify lists
+
+    private String mSharedSpotifyLink;
+    private AlertDialog mImportDialog;
+
+    /** Two ways: the link of a public list or album, or a CSV file (Exportify) for any list. */
+    private void importFromSpotify() {
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("Importar de Spotify"))
+                .setItems(new String[] {L.t("Pegar el enlace de una lista pública"), L.t("Desde un archivo CSV (Exportify)"),
+                        L.t("¿Cómo consigo el archivo?")}, (dialog, which) -> {
+                    if (which == 0) {
+                        askSpotifyLink();
+                    } else if (which == 1) {
+                        pickSpotifyFile();
+                    } else {
+                        explainExportify();
+                    }
+                })
+                .show();
+    }
+
+    private void askSpotifyLink() {
+        EditText field = new EditText(this);
+        field.setSingleLine(true);
+        field.setHint("https://open.spotify.com/playlist/…");
+        android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        try {
+            if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
+                CharSequence copied = clipboard.getPrimaryClip().getItemAt(0).coerceToText(this);
+                if (es.myfamilytube.auto.SpotifyImport.findLink(String.valueOf(copied)) != null) {
+                    field.setText(copied); // the link was already copied in Spotify
+                }
+            }
+        } catch (Exception e) {
+            // no access to the clipboard
+        }
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        int padding = (int) (20 * getResources().getDisplayMetrics().density);
+        box.setPadding(padding, padding / 2, padding, 0);
+        box.addView(field);
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("Enlace de Spotify"))
+                .setMessage(L.t("En Spotify: «Compartir» → «Copiar enlace». La lista tiene que ser pública."))
+                .setView(box)
+                .setPositiveButton(L.t("Importar"), (d, w) -> {
+                    String link = es.myfamilytube.auto.SpotifyImport.findLink(field.getText().toString());
+                    if (link == null) {
+                        Toast.makeText(this, L.t("Eso no parece un enlace de una lista o álbum de Spotify"), Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    startImport(link, null, null);
+                })
+                .setNegativeButton(L.t("Cancelar"), null)
+                .show();
+    }
+
+    private void pickSpotifyFile() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"text/csv", "text/comma-separated-values", "text/plain",
+                "application/csv", "application/vnd.ms-excel", "application/octet-stream"});
+        try {
+            startActivityForResult(intent, REQUEST_SPOTIFY_FILE);
+        } catch (Exception e) {
+            Toast.makeText(this, L.t("No se ha podido abrir el selector de archivos"), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void explainExportify() {
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("Exportar listas de Spotify"))
+                .setMessage(L.t("1. Abre exportify.app en el navegador (mejor en el ordenador) y entra con tu cuenta de Spotify.\n"
+                        + "2. Pulsa «Export» junto a la lista que quieras (también «Liked Songs»). Se descarga un archivo .csv.\n"
+                        + "3. Pásalo al móvil (por ejemplo, por Drive o por correo).\n"
+                        + "4. Aquí: ⋮ → «Importar de Spotify» → «Desde un archivo CSV» y elígelo.\n\n"
+                        + "Así se pueden importar también las listas privadas."))
+                .setPositiveButton(L.t("Abrir Exportify"), (d, w) -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://exportify.app")));
+                    } catch (Exception e) {
+                        // no browser
+                    }
+                })
+                .setNegativeButton(L.t("Cerrar"), null)
+                .show();
+    }
+
+    private void importSpotifyFile(android.net.Uri uri) {
+        String name = "Spotify";
+        try (android.database.Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (column >= 0 && cursor.getString(column) != null) {
+                    name = cursor.getString(column).replaceAll("(?i)\\.csv$", "").replace('_', ' ').trim();
+                }
+            }
+        } catch (Exception e) {
+            // keep «Spotify»
+        }
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[16384];
+            int read;
+            while (in != null && (read = in.read(buffer)) != -1 && out.size() < 3_000_000) {
+                out.write(buffer, 0, read);
+            }
+            startImport(null, out.toString("UTF-8"), name);
+        } catch (Exception e) {
+            Toast.makeText(this, L.t("No se ha podido leer el archivo"), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Shared from the Spotify app («Compartir» → ZigoMusic). */
+    private void handleShared(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) {
+            return;
+        }
+        String link = es.myfamilytube.auto.SpotifyImport.findLink(intent.getStringExtra(Intent.EXTRA_TEXT));
+        intent.setAction(null); // only once (not again when the screen turns)
+        if (link == null) {
+            Toast.makeText(this, L.t("Eso no parece un enlace de una lista o álbum de Spotify"), Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (mController == null) {
+            mSharedSpotifyLink = link;
+        } else {
+            confirmSharedSpotify(link);
+        }
+    }
+
+    private void confirmSharedSpotify(String link) {
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("Importar de Spotify"))
+                .setMessage(L.t("¿Importar esta lista de Spotify a una lista en el móvil?"))
+                .setPositiveButton(L.t("Importar"), (d, w) -> startImport(link, null, null))
+                .setNegativeButton(L.t("Cancelar"), null)
+                .show();
+    }
+
+    private void startImport(String link, String csv, String name) {
+        if (mController == null) {
+            Toast.makeText(this, L.t("La música todavía se está abriendo. Prueba en un momento."), Toast.LENGTH_LONG).show();
+            return;
+        }
+        Bundle extras = new Bundle();
+        extras.putString("link", link);
+        extras.putString("csv", csv);
+        extras.putString("name", name);
+        mController.getTransportControls().sendCustomAction(CarMusicService.ACTION_IMPORT_SPOTIFY, extras);
+        mImportDialog = new AlertDialog.Builder(this)
+                .setTitle(L.t("Importando de Spotify"))
+                .setMessage(L.t("Leyendo la lista…"))
+                .setPositiveButton(L.t("Seguir en segundo plano"), null)
+                .show();
+    }
+
+    private void onImportEvent(Bundle event) {
+        String state = event.getString("state");
+        String name = event.getString("name");
+        int done = event.getInt("done");
+        int total = event.getInt("total");
+        int found = event.getInt("found");
+        if ("progress".equals(state)) {
+            if (mImportDialog != null && mImportDialog.isShowing()) {
+                mImportDialog.setTitle("«" + name + "»");
+                mImportDialog.setMessage(L.t("Buscando las canciones en YouTube: ") + done + " / " + total
+                        + "\n" + L.t("Encontradas: ") + found);
+            }
+            return;
+        }
+        if (mImportDialog != null && mImportDialog.isShowing()) {
+            mImportDialog.dismiss();
+        }
+        mImportDialog = null;
+        if (isFinishing()) {
+            return;
+        }
+        if ("error".equals(state)) {
+            String error = event.getString("error");
+            String text = "busy".equals(error) ? L.t("Ya se está importando otra lista. Espera a que termine.")
+                    : "link".equals(error) ? L.t("No se ha podido leer la lista. Comprueba que el enlace es de una lista o álbum público y que hay conexión.")
+                    : "csv".equals(error) ? L.t("No se ha podido leer el archivo. Tiene que ser un CSV con columnas de canción y artista (por ejemplo, de Exportify).")
+                    : L.t("La lista está vacía.");
+            new AlertDialog.Builder(this).setTitle(L.t("Importar de Spotify")).setMessage(text)
+                    .setPositiveButton(L.t("Aceptar"), null).show();
+            return;
+        }
+        StringBuilder text = new StringBuilder(L.t("Lista «") + name + L.t("» creada en el móvil") + ": "
+                + found + " / " + total + " " + L.t("canciones."));
+        ArrayList<String> missing = event.getStringArrayList("missing");
+        if (missing != null && !missing.isEmpty()) {
+            text.append("\n\n").append(L.t("No encontradas en YouTube:"));
+            for (int i = 0; i < missing.size() && i < 40; i++) {
+                text.append("\n• ").append(missing.get(i));
+            }
+            if (missing.size() > 40) {
+                text.append("\n…");
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("Importación terminada"))
+                .setMessage(text)
+                .setPositiveButton(L.t("Aceptar"), null)
+                .show();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShared(intent);
     }
 
     private static String currentLanguageName() {
@@ -633,6 +865,11 @@ public class MusicHomeActivity extends MotherActivity {
             }
             mBrowser.subscribe(ROOT, mRootCallback);
             mHandler.postDelayed(() -> askTastesFirstTime(), 1500);
+            if (mSharedSpotifyLink != null) { // shared from Spotify before the music was ready
+                String link = mSharedSpotifyLink;
+                mSharedSpotifyLink = null;
+                confirmSharedSpotify(link);
+            }
         }
 
         @Override
@@ -669,6 +906,7 @@ public class MusicHomeActivity extends MotherActivity {
         public void onChildrenLoaded(@NonNull String parentId, @NonNull List<MediaItem> children) {
             if (parentId.equals(mSubscribed)) {
                 showItems(children, L.t("No hay nada aquí todavía."));
+                hideSplash();
             }
         }
 
@@ -911,6 +1149,7 @@ public class MusicHomeActivity extends MotherActivity {
     }
 
     private void showMessage(String text) {
+        hideSplash();
         mProgress.setVisibility(View.GONE);
         mEmpty.setText(text);
         mEmpty.setVisibility(View.VISIBLE);
@@ -1134,6 +1373,10 @@ public class MusicHomeActivity extends MotherActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SPOTIFY_FILE && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            importSpotifyFile(data.getData());
+            return;
+        }
         if (requestCode == REQUEST_VOICE && resultCode == RESULT_OK && data != null) {
             ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (results != null && !results.isEmpty()) {
@@ -1544,6 +1787,13 @@ public class MusicHomeActivity extends MotherActivity {
         @Override
         public void onQueueChanged(List<MediaSessionCompat.QueueItem> queue) {
             showQueue();
+        }
+
+        @Override
+        public void onSessionEvent(String event, Bundle extras) {
+            if (CarMusicService.EVENT_IMPORT.equals(event) && extras != null) {
+                onImportEvent(extras);
+            }
         }
 
         @Override

@@ -88,6 +88,10 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
     public static final String ACTION_PREFS_CHANGED = "es.myfamilymusic.PREFS_CHANGED";
     /** The phone: another language was chosen (everything is made again). */
     public static final String ACTION_LANGUAGE_CHANGED = "es.myfamilymusic.LANGUAGE_CHANGED";
+    /** The phone: import a Spotify list (extra «link», or «csv» with «name»). */
+    public static final String ACTION_IMPORT_SPOTIFY = "es.myfamilymusic.IMPORT_SPOTIFY";
+    /** To the phone, while importing: «state» progress / done / error, «done», «total», «found», «name», «missing». */
+    public static final String EVENT_IMPORT = "es.myfamilymusic.IMPORT";
     /** From the phone: a list was created here (it is music); extra: its name. */
     public static final String ACTION_LIST_CREATED = "es.myfamilymusic.LIST_CREATED";
     public static final String EXTRA_NAME = "name";
@@ -987,6 +991,134 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
     }
 
     /** Lists were created, renamed, deleted or changed: they are loaded again. */
+    // ---------------------------------------------------------------- importing a Spotify list
+
+    private volatile boolean mImporting;
+
+    private void importEvent(String state, String name, int done, int total, int found, ArrayList<String> missing, String error) {
+        Bundle event = new Bundle();
+        event.putString("state", state);
+        event.putString("name", name);
+        event.putInt("done", done);
+        event.putInt("total", total);
+        event.putInt("found", found);
+        if (missing != null) {
+            event.putStringArrayList("missing", missing);
+        }
+        if (error != null) {
+            event.putString("error", error);
+        }
+        mHandler.post(() -> mSession.sendSessionEvent(EVENT_IMPORT, event));
+    }
+
+    /**
+     * Reads the Spotify list (link or CSV), looks for each song in YouTube and makes a list on the
+     * phone with what was found. One import at a time; it goes on even if the screen is closed.
+     */
+    private void importSpotify(String link, String csv, String fileName) {
+        if (mImporting) {
+            importEvent("error", null, 0, 0, 0, null, "busy");
+            return;
+        }
+        mImporting = true;
+        new Thread(() -> {
+            try {
+                SpotifyImport.Result list;
+                try {
+                    list = link != null ? SpotifyImport.fromLink(link) : SpotifyImport.fromCsv(fileName, csv);
+                } catch (Exception e) {
+                    es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: no se pudo leer la lista: " + e);
+                    importEvent("error", null, 0, 0, 0, null, link != null ? "link" : "csv");
+                    return;
+                }
+                if (list.tracks.isEmpty()) {
+                    importEvent("error", list.name, 0, 0, 0, null, "empty");
+                    return;
+                }
+                String name = list.name;
+                if (LocalLists.idOf(this, name) != null) {
+                    name = name + " (Spotify)";
+                }
+                String id = LocalLists.create(this, name);
+                int total = list.tracks.size();
+                int found = 0;
+                ArrayList<String> missing = new ArrayList<>();
+                importEvent("progress", name, 0, total, 0, null, null);
+                for (int i = 0; i < total; i++) {
+                    SpotifyImport.Track track = list.tracks.get(i);
+                    Video video = null;
+                    try {
+                        video = findOnYouTube(track);
+                    } catch (Exception e) {
+                        // not found (or no connection for a moment)
+                    }
+                    if (video != null && id != null) {
+                        LocalLists.add(this, id, video.videoId, track.title, track.artist, video.getCardImageUrl());
+                        found++;
+                    } else {
+                        missing.add(track.artist.isEmpty() ? track.title : track.artist + " – " + track.title);
+                    }
+                    importEvent("progress", name, i + 1, total, found, null, null);
+                    if (i % 10 == 9) {
+                        mHandler.post(this::listsChanged); // the list fills while you look at it
+                    }
+                }
+                es.myfamilytube.FamilyDiagnostics.instance(this).log("Spotify: «" + name + "» " + found + " de " + total);
+                mHandler.post(this::listsChanged);
+                importEvent("done", name, total, total, found, missing, null);
+            } finally {
+                mImporting = false;
+            }
+        }, "SpotifyImport").start();
+    }
+
+    /** The best YouTube video for a Spotify song: the same title, official if possible, similar length. */
+    private Video findOnYouTube(SpotifyImport.Track track) {
+        List<MediaGroup> groups = content().getSearchObserve(track.artist + " " + track.title, SearchOptions.TYPE_VIDEO)
+                .timeout(20, java.util.concurrent.TimeUnit.SECONDS).blockingFirst(new ArrayList<>());
+        String wanted = MusicArt.normalize(track.title.replaceAll("\\s+-\\s+.*$", "").replaceAll("\\(.*?\\)|\\[.*?\\]", ""));
+        boolean wantsVersion = SearchRank.isVersion(track.title);
+        String artist = MusicArt.normalize(track.artist);
+        Video best = null;
+        int bestScore = Integer.MIN_VALUE;
+        int position = 0;
+        for (Video video : videosOf(groups)) {
+            position++;
+            if (video == null || video.videoId == null || video.isLive || video.isShorts || !ContentGate.allows(video)
+                    || !SearchRank.looksLikeMusic(video)) {
+                continue;
+            }
+            long duration = video.getDurationMs();
+            if (duration > 0 && (duration < SHORT_MS || duration > MAX_SONG_MS)) {
+                continue;
+            }
+            String title = MusicArt.normalize(video.getTitle());
+            if (!wanted.isEmpty() && !(" " + title + " ").contains(" " + wanted + " ")) {
+                continue; // another song
+            }
+            int score = 100 - position * 3;
+            if (SearchRank.isOfficial(video)) {
+                score += 40;
+            }
+            if (!wantsVersion && SearchRank.isVersion(video.getTitle())) {
+                score -= 60;
+            }
+            String channel = MusicArt.normalize(video.getAuthor());
+            if (!artist.isEmpty() && (title.contains(artist) || channel.contains(artist))) {
+                score += 25;
+            }
+            if (track.durationMs > 0 && duration > 0) {
+                long off = Math.abs(duration - track.durationMs);
+                score += off < 10_000 ? 30 : off < 30_000 ? 10 : off > 90_000 ? -30 : 0;
+            }
+            if (score > bestScore) {
+                best = video;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+
     private void listsChanged() {
         List<String> stale = new ArrayList<>();
         for (String id : mChildren.keySet()) {
@@ -2485,6 +2617,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 setShuffle(!mShuffle);
             } else if (ACTION_PREFS_CHANGED.equals(action)) {
                 refreshSuggestions();
+            } else if (ACTION_IMPORT_SPOTIFY.equals(action) && extras != null) {
+                importSpotify(extras.getString("link"), extras.getString("csv"), extras.getString("name"));
             } else if (ACTION_LANGUAGE_CHANGED.equals(action)) {
                 mChildren.clear();
                 mChildrenTime.clear();

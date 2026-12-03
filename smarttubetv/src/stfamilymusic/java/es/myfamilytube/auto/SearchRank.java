@@ -37,6 +37,16 @@ final class SearchRank {
     private SearchRank() {
     }
 
+    /** A cover, live, karaoke, remix… (from the title). */
+    static boolean isVersion(String title) {
+        return title != null && VERSION.matcher(title).find();
+    }
+
+    /** Official upload (artist's channel, «- Topic», VEVO, «official»). */
+    static boolean isOfficial(Video video) {
+        return isOfficial(video, video.getTitle() != null ? video.getTitle() : "");
+    }
+
     static boolean looksLikeMusic(Video video) {
         String title = video.getTitle() != null ? video.getTitle() : "";
         return !NOT_MUSIC.matcher(title).find();

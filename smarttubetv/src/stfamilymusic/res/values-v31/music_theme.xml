@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: its own start screen, with the same background and icon -->
+    <style name="MusicLaunchTheme" parent="MobileTheme">
+        <item name="android:windowBackground">@drawable/music_launch_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/family_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/app_icon</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+</resources>
