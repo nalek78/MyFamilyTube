@@ -1271,6 +1271,18 @@ public class MusicHomeActivity extends MotherActivity {
             boolean listened = listKey.endsWith("#recent") || listKey.endsWith("#fav"); // from what you listened to
             List<String> options = new ArrayList<>();
             List<Runnable> actions = new ArrayList<>();
+            PlaybackStateCompat playback = mController.getPlaybackState();
+            boolean somethingPlaying = playback != null && playback.getState() != PlaybackStateCompat.STATE_NONE
+                    && playback.getState() != PlaybackStateCompat.STATE_STOPPED && playback.getState() != PlaybackStateCompat.STATE_ERROR;
+            if (somethingPlaying) {
+                options.add(L.t("Reproducir a continuación"));
+                actions.add(() -> {
+                    Bundle extras = new Bundle();
+                    extras.putString(CarMusicService.EXTRA_MEDIA_ID, id);
+                    mController.getTransportControls().sendCustomAction(CarMusicService.ACTION_PLAY_NEXT, extras);
+                    Toast.makeText(this, L.t("Sonará después de esta canción"), Toast.LENGTH_SHORT).show();
+                });
+            }
             options.add(L.t("Añadir a una lista…"));
             CharSequence artist = item.getDescription().getSubtitle();
             actions.add(() -> listsMenu().addSong(videoId, name, artist));

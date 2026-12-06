@@ -101,6 +101,9 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
     public static final String EXTRA_VIDEO = "video";
     /** Car button: the song playing goes to «Mis favoritas» (the list is created the first time). */
     private static final String ACTION_SAVE_SONG = "es.myfamilymusic.SAVE_SONG";
+    /** From the phone: this song right after the one playing now; extra «mediaId» (as in the lists). */
+    public static final String ACTION_PLAY_NEXT = "es.myfamilymusic.PLAY_NEXT";
+    public static final String EXTRA_MEDIA_ID = "mediaId";
     private static final String ACTION_SHUFFLE = "es.myfamilymusic.SHUFFLE";
     static final String FAVOURITES = "Mis favoritas";
 
@@ -1799,14 +1802,76 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             start = Video.from(videoId);
             queue = new ArrayList<>();
             queue.add(start);
-        } else if (listKey.startsWith(SEARCH)) {
+        } else if (listKey.startsWith(SEARCH) || isLooseShelf(listKey)) {
             // A song picked from a search: the other results are mostly versions of the same song,
-            // so only that one is queued and similar songs (not versions) follow it
+            // so only that one is queued and similar songs (not versions) follow it.
+            // The same with a loose song from the home shelves («Escuchado recientemente», «Para ti»…):
+            // the rest of the shelf are songs heard before, and the music kept going back to them.
             queue = new ArrayList<>();
             queue.add(start);
         }
         playQueue(queue, start);
     }
+
+    /** A shelf of the home tabs (not a list, album, artist, style or mix of your choosing). */
+    private static boolean isLooseShelf(String listKey) {
+        return listKey == null || listKey.isEmpty() || listKey.startsWith("tab:") || listKey.equals(ROOT);
+    }
+
+    /**
+     * «Reproducir a continuación»: the song goes right after the one playing (out of where it was
+     * later in the queue). With nothing playing, it simply plays.
+     */
+    private void playNext(String mediaId) {
+        if (mediaId == null || !mediaId.startsWith(VIDEO)) {
+            return;
+        }
+        String rest = mediaId.substring(VIDEO.length());
+        int at = rest.indexOf('@');
+        String videoId = at > 0 ? rest.substring(0, at) : rest;
+        String listKey = at > 0 ? rest.substring(at + 1) : "";
+        if (!mPlayer.isActive() || mIndex < 0 || mIndex >= mQueue.size()) {
+            playFromList(listKey, videoId);
+            return;
+        }
+        Video video = null;
+        List<Video> list = mLists.get(listKey);
+        if (list != null) {
+            for (Video candidate : list) {
+                if (videoId.equals(candidate.videoId)) {
+                    video = candidate;
+                    break;
+                }
+            }
+        }
+        if (video == null) {
+            video = Video.from(videoId);
+        }
+        if (videoId.equals(mQueue.get(mIndex).videoId)) {
+            return; // it's the one playing
+        }
+        for (int i = mQueue.size() - 1; i > mIndex; i--) {
+            if (videoId.equals(mQueue.get(i).videoId)) {
+                mQueue.remove(i);
+            }
+        }
+        // After the ones already chosen with «a continuación», in the order they were chosen
+        int insert = mIndex + 1;
+        while (insert < mQueue.size() && mPlayNext.contains(mQueue.get(insert))) {
+            insert++;
+        }
+        mQueue.add(insert, video);
+        mPlayNext.add(video);
+        if (mOriginalOrder != null && !mOriginalOrder.contains(video)) {
+            mOriginalOrder.add(video);
+        }
+        updateSessionQueue();
+        updateCache();
+        lookUpSong(video);
+    }
+
+    /** Songs chosen with «Reproducir a continuación» not played yet (they stay next when shuffling). */
+    private final java.util.Set<Video> mPlayNext = new java.util.LinkedHashSet<>();
 
     /** Spotify-like: the rest of the list plays after it, then YouTube's own "up next". */
     private void playQueue(List<Video> queue, Video start) {
@@ -1826,6 +1891,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
         }
         mQueue.clear();
         mQueue.addAll(queue);
+        mPlayNext.clear();
+        mAutoAdded.clear();
         mOriginalOrder = null;
         if (mShuffle && mQueue.size() > 1) {
             // the chosen song first, the rest of the list in any order
@@ -1864,6 +1931,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
         }
         mIndex = index;
         Video video = mQueue.get(index);
+        mPlayNext.remove(video);
+        notePlayed(video);
         if (FamilyProfiles.instance(this).isTimeUp(profile())) {
             showError(L.t("Se ha acabado el tiempo de hoy"));
             return;
@@ -2022,6 +2091,14 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             rest = ordered;
             mOriginalOrder = null;
         }
+        // The songs chosen with «Reproducir a continuación» stay next, in their order
+        List<Video> chosen = new ArrayList<>();
+        for (Video video : mPlayNext) {
+            if (rest.remove(video)) {
+                chosen.add(video);
+            }
+        }
+        rest.addAll(0, chosen);
         while (mQueue.size() > from) {
             mQueue.remove(mQueue.size() - 1);
         }
@@ -2182,8 +2259,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 continue;
             }
             String key = MusicArt.songKey(video.getTitle(), video.getAuthor());
-            if (heard.contains(video.videoId) || heard.contains(key)) {
-                continue; // heard a moment ago
+            if (heard.contains(video.videoId) || heard.contains(key) || playedWithin(video, heardWindow)) {
+                continue; // heard a moment ago (also if it sounded less than half a minute)
             }
             if (isVersionOf(video, keys)) {
                 continue; // another version (remix, live, cover…) of a song already in the queue
@@ -2210,6 +2287,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 }
                 it.remove();
                 mQueue.add(video);
+                mAutoAdded.add(video);
                 perArtist.put(artist, count + 1);
                 lastArtists.add(artist);
                 if (lastArtists.size() > 2) {
@@ -2221,6 +2299,50 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             }
         }
         return added;
+    }
+
+    /** Songs added on their own to the queue (similar ones), not chosen by you. */
+    private final java.util.Set<Video> mAutoAdded = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+    /**
+     * What has sounded in this session (video id and song name → when), also songs skipped
+     * before half a minute, which don't count as listened in {@link MusicTaste}.
+     */
+    private final java.util.LinkedHashMap<String, Long> mPlayedAt = new java.util.LinkedHashMap<String, Long>() {
+        @Override
+        protected boolean removeEldestEntry(java.util.Map.Entry<String, Long> eldest) {
+            return size() > 400;
+        }
+    };
+    private static final long PLAYED_RECENTLY_MS = 3L * 60 * 60 * 1000;
+
+    private void notePlayed(Video video) {
+        if (video == null || video.videoId == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        mPlayedAt.remove(video.videoId);
+        mPlayedAt.put(video.videoId, now);
+        String key = MusicArt.songKey(video.getTitle(), video.getAuthor());
+        if (!TextUtils.isEmpty(key)) {
+            mPlayedAt.remove("k:" + key);
+            mPlayedAt.put("k:" + key, now);
+        }
+    }
+
+    private boolean playedWithin(Video video, long window) {
+        long since = System.currentTimeMillis() - window;
+        Long byId = video.videoId != null ? mPlayedAt.get(video.videoId) : null;
+        if (byId != null && byId >= since) {
+            return true;
+        }
+        String key = MusicArt.songKey(video.getTitle(), video.getAuthor());
+        Long byKey = TextUtils.isEmpty(key) ? null : mPlayedAt.get("k:" + key);
+        return byKey != null && byKey >= since;
+    }
+
+    private boolean playedRecently(Video video) {
+        return playedWithin(video, PLAYED_RECENTLY_MS);
     }
 
     /** Who sings it (guessed from the title and channel), to spread the artists out. */
@@ -2274,6 +2396,12 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
     }
 
     private void next() {
+        // Songs added on their own (similar ones) that already sounded a moment ago are skipped:
+        // the music doesn't go back to them
+        while (mIndex + 1 < mQueue.size() && mAutoAdded.contains(mQueue.get(mIndex + 1))
+                && playedRecently(mQueue.get(mIndex + 1))) {
+            mQueue.remove(mIndex + 1);
+        }
         if (mIndex + 1 < mQueue.size()) {
             playAt(mIndex + 1);
             return;
@@ -2674,6 +2802,8 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 removeSong(extras != null ? extras.getString(EXTRA_VIDEO) : null, ACTION_HIDE_SONG.equals(action));
             } else if (ACTION_SAVE_SONG.equals(action)) {
                 saveToFavourites();
+            } else if (ACTION_PLAY_NEXT.equals(action)) {
+                playNext(extras != null ? extras.getString(EXTRA_MEDIA_ID) : null);
             } else if (ACTION_SHUFFLE.equals(action)) {
                 setShuffle(!mShuffle);
             } else if (ACTION_PREFS_CHANGED.equals(action)) {

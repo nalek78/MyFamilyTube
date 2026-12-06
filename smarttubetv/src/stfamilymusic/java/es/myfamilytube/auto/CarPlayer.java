@@ -137,15 +137,51 @@ final class CarPlayer implements PlaybackView, BasePresenter.Headless {
 
     /** Where the picture is drawn (null: nowhere). */
     void setVideoView(android.view.TextureView view, VideoSizeListener sizeListener) {
-        if (mPlayer != null && mVideoView != null && mVideoView != view) {
+        boolean changed = mVideoView != view;
+        if (mPlayer != null && mVideoView != null && changed) {
             mPlayer.clearVideoTextureView(mVideoView);
         }
         mVideoView = view;
         mVideoSizeListener = sizeListener;
         if (mPlayer != null && view != null) {
             mPlayer.setVideoTextureView(view);
+            if (changed) {
+                refreshPictureWhenReady(view, 0);
+            }
         }
     }
+
+    /**
+     * Turning the phone moves the picture to another view (normal ↔ full screen). Some phones
+     * (Xiaomi among them) don't move the decoder's output to the new surface and the picture
+     * froze while the sound went on. Once the new view is ready, a seek to the same point makes
+     * the decoder draw again there.
+     */
+    private void refreshPictureWhenReady(android.view.TextureView view, int tries) {
+        mHandler.removeCallbacks(mRefreshPicture);
+        mRefreshPicture = () -> {
+            if (mPlayer == null || mVideoView != view || !mVideoMode || mLocalVideo != null || isRemote()) {
+                return;
+            }
+            if (!view.isAvailable()) {
+                if (tries < 30) {
+                    refreshPictureWhenReady(view, tries + 1); // up to 3 s waiting for its surface
+                }
+                return;
+            }
+            FormatItem video = mController != null ? mController.getVideoFormat() : null;
+            if (video == null || FormatItem.NO_VIDEO.equals(video)) {
+                return;
+            }
+            int state = mPlayer.getPlaybackState();
+            if (state == Player.STATE_READY || state == Player.STATE_BUFFERING) {
+                mPlayer.seekTo(mPlayer.getCurrentPosition());
+            }
+        };
+        mHandler.postDelayed(mRefreshPicture, tries == 0 ? 250 : 100);
+    }
+
+    private Runnable mRefreshPicture;
 
     void setVideoMode(boolean on) {
         mVideoMode = on;
