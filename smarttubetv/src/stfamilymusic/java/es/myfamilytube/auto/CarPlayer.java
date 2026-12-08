@@ -596,6 +596,11 @@ final class CarPlayer implements PlaybackView, BasePresenter.Headless {
     }
 
     @Override
+    public boolean isEmbedMuted() {
+        return false; // always with sound
+    }
+
+    @Override
     public boolean isEmbed() {
         // Like a player inside a card: at the end it closes instead of choosing the next video,
         // and the car's own list (with the songs saved on the phone) decides what comes next

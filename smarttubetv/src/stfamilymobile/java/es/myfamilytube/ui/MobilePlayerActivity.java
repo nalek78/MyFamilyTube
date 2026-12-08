@@ -1519,6 +1519,11 @@ public class MobilePlayerActivity extends MotherActivity implements PlaybackView
     }
 
     @Override
+    public boolean isEmbedMuted() {
+        return false; // always with sound
+    }
+
+    @Override
     public boolean isEmbed() {
         return false;
     }
