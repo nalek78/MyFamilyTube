@@ -55,6 +55,22 @@ public final class L {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** The language was chosen (on a new installation it is the first thing asked). */
+    public static boolean chosen(Context context) {
+        return prefs(context).contains("lang");
+    }
+
+    /** The phone's language if the app has it; Spanish if not. */
+    public static String deviceLanguage() {
+        String phone = java.util.Locale.getDefault().getLanguage();
+        for (String code : CODES) {
+            if (code.equals(phone)) {
+                return code;
+            }
+        }
+        return "es";
+    }
+
     public static String lang() {
         return sLang;
     }

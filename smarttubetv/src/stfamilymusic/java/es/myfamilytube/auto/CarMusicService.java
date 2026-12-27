@@ -183,6 +183,7 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
             return;
         }
         mPlayer.setVideoMode(on);
+        updateCache(); // saving ahead stops with the video and starts again without it
         if (on && mPlayer.isLocal()) {
             // The saved copy has only the sound: the same song from YouTube, at the same point
             Video video = mPlayer.current();
@@ -876,11 +877,28 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 }
                 sources.add(content().getSearchObserve(artist, SearchOptions.TYPE_VIDEO));
             }
-            for (String style : MusicPrefs.styles(this)) {
+            // styles in the languages chosen for the music (taking turns); no language: any
+            List<String> languages = new ArrayList<>();
+            for (String language : MusicPrefs.languages(this)) {
+                String words = MusicPrefs.searchFor(language);
+                if (words != null) {
+                    languages.add(words);
+                }
+            }
+            List<String> styles = MusicPrefs.styles(this);
+            int turn = 0;
+            for (String style : styles) {
                 if (sources.size() >= 8) {
                     break;
                 }
-                sources.add(content().getSearchObserve(style + " música", SearchOptions.TYPE_VIDEO));
+                String query = languages.isEmpty() ? style + " música" : style + " " + languages.get(turn++ % languages.size());
+                sources.add(content().getSearchObserve(query, SearchOptions.TYPE_VIDEO));
+            }
+            for (String words : languages) { // the languages on their own (also with no style chosen)
+                if (sources.size() >= 9) {
+                    break;
+                }
+                sources.add(content().getSearchObserve(words, SearchOptions.TYPE_VIDEO));
             }
         }
         collectVideos(sources, 12_000, lists -> {
@@ -2136,7 +2154,9 @@ public class CarMusicService extends MediaBrowserServiceCompat implements CarPla
                 ahead.add(next.videoId);
             }
         }
-        mCache.update(keep, ahead);
+        // with the video on the phone, nothing is saved ahead: downloading (or going through) the
+        // next songs at the same time made the picture stutter
+        mCache.update(keep, mPlayer.isVideoMode() ? new ArrayList<>() : ahead);
         if (mQueue.size() - 1 - mIndex < SAVE_AHEAD) {
             extendQueue(); // the list is ending: add what YouTube plays next
         }

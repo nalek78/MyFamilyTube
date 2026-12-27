@@ -188,7 +188,13 @@ final class CarPlayer implements PlaybackView, BasePresenter.Headless {
         applyVideoMode();
     }
 
-    /** «Vídeo»: the best picture up to 720p; «Canción»: no picture (much less data). */
+    private boolean unmetered() {
+        android.net.ConnectivityManager connectivity =
+                (android.net.ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+        return connectivity != null && !connectivity.isActiveNetworkMetered();
+    }
+
+    /** «Vídeo»: the best picture up to 720p (480p with mobile data); «Canción»: no picture (much less data). */
     private void applyVideoMode() {
         if (mController == null || mLocalVideo != null) {
             return;
@@ -206,17 +212,19 @@ final class CarPlayer implements PlaybackView, BasePresenter.Headless {
         }
         FormatItem best = null;
         long bestScore = -1;
+        // with mobile data, less picture (it stutters less and spends less); 30 images a second is enough
+        int maxHeight = unmetered() ? MAX_VIDEO_HEIGHT : 480;
         for (FormatItem format : formats) {
             if (format == null || format.getTrack() == null || format.getTrack().format == null) {
                 continue;
             }
             com.google.android.exoplayer2.Format exo = format.getTrack().format;
             int height = Math.min(exo.height, exo.width > 0 ? exo.width : exo.height); // vertical videos too
-            if (height <= 0 || height > MAX_VIDEO_HEIGHT) {
+            if (height <= 0 || height > maxHeight) {
                 continue;
             }
             float fps = exo.frameRate > 0 ? exo.frameRate : 30;
-            long score = height * 1000L + (long) Math.min(fps, 60) * 10 + Math.max(0, exo.bitrate) / 100000;
+            long score = height * 1000L + (fps <= 31 ? 300 : 0) + Math.max(0, exo.bitrate) / 100000;
             if (score > bestScore) {
                 best = format;
                 bestScore = score;

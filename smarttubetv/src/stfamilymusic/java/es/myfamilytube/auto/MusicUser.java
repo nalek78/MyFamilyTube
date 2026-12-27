@@ -17,6 +17,11 @@ public final class MusicUser {
     private MusicUser() {
     }
 
+    /** Nothing listened to and nothing asked yet: a new installation. */
+    public static boolean isNew(Context context) {
+        return !MusicPrefs.asked(context) && MusicTaste.of(context, ensure(context).id).recent(1).isEmpty();
+    }
+
     public static synchronized FamilyProfile ensure(Context context) {
         FamilyProfiles profiles = FamilyProfiles.instance(context);
         SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);

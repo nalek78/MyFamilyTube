@@ -476,7 +476,10 @@ public class MusicHomeActivity extends MotherActivity {
 
     /** The first time without a Google account: which styles and artists you like. */
     private void askTastesFirstTime() {
-        if (isFinishing() || es.myfamilytube.auto.MusicPrefs.asked(this) || !TextUtils.isEmpty(FamilyAccounts.currentKey())) {
+        if (isFinishing() || mAskingLanguage) {
+            return; // the language first
+        }
+        if (es.myfamilytube.auto.MusicPrefs.asked(this) || !TextUtils.isEmpty(FamilyAccounts.currentKey())) {
             return;
         }
         es.myfamilytube.auto.MusicPrefs.setAsked(this);
@@ -504,13 +507,58 @@ public class MusicHomeActivity extends MotherActivity {
                             picked.add(styles[i]);
                         }
                     }
-                    askArtists(picked);
+                    askMusicLanguages(picked, new ArrayList<>(es.myfamilytube.auto.MusicPrefs.languages(this)));
                 })
                 .setNegativeButton(L.t("Ahora no"), null)
                 .show();
     }
 
-    private void askArtists(List<String> styles) {
+    /**
+     * In which languages you like your music (it doesn't have to be the app's): the main western
+     * ones, and «Otros idiomas…» for the rest.
+     */
+    private void askMusicLanguages(List<String> styles, List<String> chosen) {
+        askMusicLanguages(styles, chosen, 0, es.myfamilytube.auto.MusicPrefs.MAIN_LANGUAGES, true);
+    }
+
+    private void askMusicLanguages(List<String> styles, List<String> chosen, int from, int to, boolean main) {
+        String[][] all = es.myfamilytube.auto.MusicPrefs.LANGUAGES;
+        int end = Math.min(to, all.length);
+        String[] names = new String[end - from];
+        boolean[] checked = new boolean[end - from];
+        for (int i = from; i < end; i++) {
+            names[i - from] = L.t(all[i][1]);
+            checked[i - from] = chosen.contains(all[i][0]);
+        }
+        Runnable keep = () -> {
+            for (int i = from; i < end; i++) {
+                chosen.remove(all[i][0]);
+                if (checked[i - from]) {
+                    chosen.add(all[i][0]);
+                }
+            }
+        };
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle(main ? L.t("¿En qué idiomas te gusta la música?") : L.t("Otros idiomas"))
+                .setMultiChoiceItems(names, checked, (d, which, on) -> checked[which] = on);
+        if (main) {
+            dialog.setPositiveButton(L.t("Siguiente"), (d, w) -> {
+                keep.run();
+                askArtists(styles, chosen);
+            }).setNeutralButton(L.t("Otros idiomas…"), (d, w) -> {
+                keep.run();
+                askMusicLanguages(styles, chosen, es.myfamilytube.auto.MusicPrefs.MAIN_LANGUAGES, all.length, false);
+            }).setNegativeButton(L.t("Atrás"), (d, w) -> askTastes());
+        } else {
+            dialog.setPositiveButton(L.t("Aceptar"), (d, w) -> {
+                keep.run();
+                askMusicLanguages(styles, chosen);
+            });
+        }
+        dialog.show();
+    }
+
+    private void askArtists(List<String> styles, List<String> languages) {
         EditText field = new EditText(this);
         field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
                 | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
@@ -525,14 +573,14 @@ public class MusicHomeActivity extends MotherActivity {
                 .setMessage(L.t("Separados por comas. Puedes dejarlo vacío."))
                 .setView(box)
                 .setPositiveButton(L.t("Listo"), (d, w) -> {
-                    es.myfamilytube.auto.MusicPrefs.save(this, styles,
+                    es.myfamilytube.auto.MusicPrefs.save(this, styles, languages,
                             es.myfamilytube.auto.MusicPrefs.parseArtists(field.getText().toString()));
                     if (mController != null) {
                         mController.getTransportControls().sendCustomAction(CarMusicService.ACTION_PREFS_CHANGED, null);
                     }
                     Toast.makeText(this, L.t("Hecho. «Para ti» se irá ajustando a lo que escuches."), Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton(L.t("Atrás"), (d, w) -> askTastes())
+                .setNegativeButton(L.t("Atrás"), (d, w) -> askMusicLanguages(styles, languages))
                 .show();
     }
 
@@ -873,6 +921,48 @@ public class MusicHomeActivity extends MotherActivity {
         return L.NAMES[0];
     }
 
+    private boolean mAskingLanguage;
+
+    /** A new installation: the first thing, the app's language (the phone's one marked). */
+    private void askLanguageFirstTime() {
+        if (isFinishing()) {
+            return;
+        }
+        if (L.chosen(this) || !es.myfamilytube.auto.MusicUser.isNew(this)) {
+            mAskingLanguage = false;
+            askTastesFirstTime();
+            return;
+        }
+        mAskingLanguage = true;
+        String suggested = L.deviceLanguage();
+        int current = 0;
+        for (int i = 0; i < L.CODES.length; i++) {
+            if (L.CODES[i].equals(suggested)) {
+                current = i;
+            }
+        }
+        int[] picked = {current};
+        new AlertDialog.Builder(this)
+                .setTitle("Idioma · Language · Langue · Sprache · Lingua")
+                .setSingleChoiceItems(L.NAMES, current, (dialog, which) -> picked[0] = which)
+                .setPositiveButton("OK", (dialog, which) -> {
+                    mAskingLanguage = false;
+                    String code = L.CODES[picked[0]];
+                    boolean change = !code.equals(L.lang());
+                    L.setLang(this, code);
+                    if (change) {
+                        if (mController != null) {
+                            mController.getTransportControls().sendCustomAction(CarMusicService.ACTION_LANGUAGE_CHANGED, null);
+                        }
+                        recreate(); // the tastes are asked once it opens again in that language
+                    } else {
+                        askTastesFirstTime();
+                    }
+                })
+                .setCancelable(false)
+                .show();
+    }
+
     private void chooseLanguage() {
         int current = 0;
         for (int i = 0; i < L.CODES.length; i++) {
@@ -931,7 +1021,12 @@ public class MusicHomeActivity extends MotherActivity {
                 // without controls the lists still work
             }
             mBrowser.subscribe(ROOT, mRootCallback);
-            mHandler.postDelayed(() -> askTastesFirstTime(), 1500);
+            if (!L.chosen(this) && es.myfamilytube.auto.MusicUser.isNew(this)) {
+                mAskingLanguage = true; // the language first; the tastes after it
+                mHandler.postDelayed(this::askLanguageFirstTime, 1500);
+            } else {
+                mHandler.postDelayed(() -> askTastesFirstTime(), 1500);
+            }
             if (mSharedSpotifyLink != null) { // shared from Spotify before the music was ready
                 String link = mSharedSpotifyLink;
                 mSharedSpotifyLink = null;
@@ -1389,6 +1484,7 @@ public class MusicHomeActivity extends MotherActivity {
     private void openSearch() {
         mTop.setVisibility(View.GONE);
         mSearchBar.setVisibility(View.VISIBLE);
+        mSearchField.setText(""); // a new search starts empty (not with the last one written)
         mSearchField.requestFocus();
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (imm != null) {
