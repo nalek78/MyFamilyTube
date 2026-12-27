@@ -1,0 +1,244 @@
+77:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+85:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+91:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+97:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+190:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+202:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+211:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+228:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+241:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+253:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+265:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+278:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+293:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+304:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+319:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+332:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+340:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+353:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+367:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+385:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+401:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+407:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+414:Note: Some input files use or override a deprecated API.
+415:Note: Recompile with -Xlint:deprecation for details.
+421:Note: Some input files use or override a deprecated API.
+422:Note: Recompile with -Xlint:deprecation for details.
+427:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/chatkit/src/main/java/com/stfalcon/chatkit/utils/RoundedImageView.java uses or overrides a deprecated API.
+428:Note: Recompile with -Xlint:deprecation for details.
+429:Note: Some input files use unchecked or unsafe operations.
+430:Note: Recompile with -Xlint:unchecked for details.
+445:Note: Some input files use or override a deprecated API.
+446:Note: Recompile with -Xlint:deprecation for details.
+466:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/SharedModules/j2v8/src/main/java/com/eclipsesource/v8/utils/V8ObjectUtils.java uses or overrides a deprecated API.
+467:Note: Recompile with -Xlint:deprecation for details.
+475:Note: Some input files use or override a deprecated API.
+476:Note: Recompile with -Xlint:deprecation for details.
+506:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/exoplayer-amzn-2.10.6/library/smoothstreaming/src/main/java/com/google/android/exoplayer2/source/smoothstreaming/SsMediaSource.java uses or overrides a deprecated API.
+507:Note: Recompile with -Xlint:deprecation for details.
+512:Note: Some input files use or override a deprecated API.
+513:Note: Recompile with -Xlint:deprecation for details.
+523:Note: Some input files use or override a deprecated API.
+524:Note: Recompile with -Xlint:deprecation for details.
+531:Note: Some input files use or override a deprecated API.
+532:Note: Recompile with -Xlint:deprecation for details.
+537:Note: Some input files use or override a deprecated API.
+538:Note: Recompile with -Xlint:deprecation for details.
+539:Note: Some input files use unchecked or unsafe operations.
+540:Note: Recompile with -Xlint:unchecked for details.
+549:Note: Some input files use or override a deprecated API.
+550:Note: Recompile with -Xlint:deprecation for details.
+571:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+597:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+604:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/exoplayer-amzn-2.10.6/extensions/leanback/src/main/java/com/google/android/exoplayer2/ext/leanback/LeanbackPlayerAdapter.java uses or overrides a deprecated API.
+605:Note: Recompile with -Xlint:deprecation for details.
+624:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+631:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/exoplayer-amzn-2.10.6/extensions/mediasession/src/main/java/com/google/android/exoplayer2/ext/mediasession/MediaSessionConnector.java uses or overrides a deprecated API.
+632:Note: Recompile with -Xlint:deprecation for details.
+1092:Unable to strip the following libraries, packaging them as they are: libj2v8.so.
+1425:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+1440:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/exoplayer-amzn-2.10.6/library/dash/src/main/java/com/google/android/exoplayer2/source/dash/DashMediaSource.java uses or overrides a deprecated API.
+1441:Note: Recompile with -Xlint:deprecation for details.
+1453:Note: /home/runner/work/MyFamilyTube/MyFamilyTube/leanbackassistant/src/main/java/com/liskovsoft/leanbackassistant/channels/UpdateChannelsJobService.java uses or overrides a deprecated API.
+1454:Note: Recompile with -Xlint:deprecation for details.
+1488:Note: Some input files use or override a deprecated API.
+1489:Note: Recompile with -Xlint:deprecation for details.
+1542:Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+1543:Note: Some input files use or override a deprecated API.
+1544:Note: Recompile with -Xlint:deprecation for details.
+1545:Note: Some input files use unchecked or unsafe operations.
+1546:Note: Recompile with -Xlint:unchecked for details.
+1549:Unable to strip the following libraries, packaging them as they are: libconscrypt_jni.so, libcronet.105.0.5195.68.so, libglide-webp.so, libj2v8.so.
+1597:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+1816:Unable to strip the following libraries, packaging them as they are: libconscrypt_jni.so, libcronet.105.0.5195.68.so, libglide-webp.so, libj2v8.so.
+1833: Example of androidX reference: 'androidx/core/app/TaskStackBuilder'
+1834: Example of support library reference: 'android/support/v4/media/session/MediaSessionCompat$Token'
+1911:Please instead set the namespace (or testNamespace) in the module's build.gradle file, as described here: https://developer.android.com/studio/build/configure-app-module#set-namespace
+2064:Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+2065:Note: Some input files use or override a deprecated API.
+2066:Note: Recompile with -Xlint:deprecation for details.
+2067:Note: Some input files use unchecked or unsafe operations.
+2068:Note: Recompile with -Xlint:unchecked for details.
+2082:Unable to strip the following libraries, packaging them as they are: libconscrypt_jni.so, libcronet.105.0.5195.68.so, libglide-webp.so, libj2v8.so.
+2089:Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+2090:/home/runner/work/MyFamilyTube/MyFamilyTube/smarttubetv/src/stfamilymusic/java/es/myfamilytube/ui/MusicHomeActivity.java:1024: error: incompatible types: <anonymous ConnectionCallback> cannot be converted to Context
+2093:/home/runner/work/MyFamilyTube/MyFamilyTube/smarttubetv/src/stfamilymusic/java/es/myfamilytube/ui/MusicHomeActivity.java:1024: error: incompatible types: <anonymous ConnectionCallback> cannot be converted to Context
+2096:/home/runner/work/MyFamilyTube/MyFamilyTube/smarttubetv/src/stfamilymusic/java/es/myfamilytube/ui/MusicHomeActivity.java:1026: error: invalid method reference
+2104:> Task :smarttubetv:compileStfamilymusicReleaseJavaWithJavac FAILED
+2105:Note: Some input files use or override a deprecated API.
+2106:Note: Recompile with -Xlint:deprecation for details.
+2107:Note: Some input files use unchecked or unsafe operations.
+2108:Note: Recompile with -Xlint:unchecked for details.
+2109:Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+2114:* What went wrong:
+2131:BUILD FAILED in 4m
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-da/values-da.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-te/values-te.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-te/values-te.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-te/values-te.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-bg/values-bg.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-bg/values-bg.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-bg/values-bg.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-bg/values-bg.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-lv/values-lv.xml:80:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-lv/values-lv.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-lv/values-lv.xml:536:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-lv/values-lv.xml:537:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-da/values-da.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-da/values-da.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-da/values-da.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ko/values-ko.xml:76:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-uk/values-uk.xml:82:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ko/values-ko.xml:531:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ko/values-ko.xml:532:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ko/values-ko.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-uk/values-uk.xml:537:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-uk/values-uk.xml:538:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-uk/values-uk.xml:539:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pt-rBR/values-pt-rBR.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pt-rBR/values-pt-rBR.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pt-rBR/values-pt-rBR.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pt-rBR/values-pt-rBR.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-zh-rTW/values-zh-rTW.xml:76:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fa-rIR/values-fa-rIR.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ms/values-ms.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-zh-rTW/values-zh-rTW.xml:531:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-zh-rTW/values-zh-rTW.xml:532:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-zh-rTW/values-zh-rTW.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fa-rIR/values-fa-rIR.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fa-rIR/values-fa-rIR.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fa-rIR/values-fa-rIR.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ms/values-ms.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ms/values-ms.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ms/values-ms.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nl/values-nl.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-de/values-de.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-es/values-es.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-de/values-de.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-de/values-de.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-de/values-de.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nl/values-nl.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nl/values-nl.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nl/values-nl.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-es/values-es.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-es/values-es.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-es/values-es.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-mo/values-mo.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fr/values-fr.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-mo/values-mo.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-mo/values-mo.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-mo/values-mo.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nb/values-nb.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fr/values-fr.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fr/values-fr.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fr/values-fr.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-vi/values-vi.xml:76:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-vi/values-vi.xml:531:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-vi/values-vi.xml:532:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-vi/values-vi.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nb/values-nb.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nb/values-nb.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-nb/values-nb.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ka-rGE/values-ka-rGE.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ka-rGE/values-ka-rGE.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ka-rGE/values-ka-rGE.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-ka-rGE/values-ka-rGE.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fi/values-fi.xml:78:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fi/values-fi.xml:533:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fi/values-fi.xml:534:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-fi/values-fi.xml:535:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pl/values-pl.xml:82:4: Multiple substitutions specified in non-positional format of string resource string/auto_frame_rate_applying. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pl/values-pl.xml:537:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_error. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pl/values-pl.xml:538:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_start. Did you mean to add the formatted="false" attribute?
+/home/runner/work/MyFamilyTube/MyFamilyTube/common/build/intermediates/packaged_res/stbetaRelease/values-pl/values-pl.xml:539:4: Multiple substitutions specified in non-positional format of string resource string/proxy_test_status. Did you mean to add the formatted="false" attribute?
+
+> Task :smarttubetv:compileStfamilymobileReleaseJavaWithJavac
+Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :smarttubetv:dexBuilderStfamilymobileRelease
+> Task :smarttubetv:processStfamilymusicReleaseManifestForPackage
+> Task :smarttubetv:mergeStfamilymobileReleaseJavaResource
+> Task :smarttubetv:lintVitalAnalyzeStfamilymobileRelease
+> Task :smarttubetv:optimizeStfamilymobileReleaseResources
+> Task :smarttubetv:lintVitalReportStfamilymobileRelease
+> Task :smarttubetv:lintVitalStfamilymobileRelease
+> Task :smarttubetv:mergeStfamilymusicReleaseNativeLibs
+> Task :smarttubetv:checkStfamilymusicReleaseDuplicateClasses
+> Task :smarttubetv:desugarStfamilymusicReleaseFileDependencies
+
+> Task :smarttubetv:stripStfamilymusicReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libconscrypt_jni.so, libcronet.105.0.5195.68.so, libglide-webp.so, libj2v8.so.
+
+> Task :smarttubetv:mergeDexStfamilymobileRelease
+> Task :smarttubetv:processStfamilymusicReleaseResources
+> Task :smarttubetv:compileStfamilymobileReleaseArtProfile
+
+> Task :smarttubetv:compileStfamilymusicReleaseJavaWithJavac
+Note: [1] Wrote GeneratedAppGlideModule with: [com.bumptech.glide.integration.webp.WebpGlideLibraryModule]
+/home/runner/work/MyFamilyTube/MyFamilyTube/smarttubetv/src/stfamilymusic/java/es/myfamilytube/ui/MusicHomeActivity.java:1024: error: incompatible types: <anonymous ConnectionCallback> cannot be converted to Context
+            if (!L.chosen(this) && es.myfamilytube.auto.MusicUser.isNew(this)) {
+                          ^
+/home/runner/work/MyFamilyTube/MyFamilyTube/smarttubetv/src/stfamilymusic/java/es/myfamilytube/ui/MusicHomeActivity.java:1024: error: incompatible types: <anonymous ConnectionCallback> cannot be converted to Context
+            if (!L.chosen(this) && es.myfamilytube.auto.MusicUser.isNew(this)) {
+                                                                        ^
+/home/runner/work/MyFamilyTube/MyFamilyTube/smarttubetv/src/stfamilymusic/java/es/myfamilytube/ui/MusicHomeActivity.java:1026: error: invalid method reference
+                mHandler.postDelayed(this::askLanguageFirstTime, 1500);
+                                     ^
+  cannot find symbol
+    symbol: method askLanguageFirstTime()
+
+> Task :smarttubetv:mergeExtDexStfamilymusicRelease
+
+> Task :smarttubetv:compileStfamilymusicReleaseJavaWithJavac FAILED
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+3 errors
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':smarttubetv:compileStfamilymusicReleaseJavaWithJavac'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+
+* Get more help at https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.5/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD FAILED in 4m
+839 actionable tasks: 839 executed
