@@ -1021,9 +1021,9 @@ public class MusicHomeActivity extends MotherActivity {
                 // without controls the lists still work
             }
             mBrowser.subscribe(ROOT, mRootCallback);
-            if (!L.chosen(this) && es.myfamilytube.auto.MusicUser.isNew(this)) {
+            if (!L.chosen(MusicHomeActivity.this) && es.myfamilytube.auto.MusicUser.isNew(MusicHomeActivity.this)) {
                 mAskingLanguage = true; // the language first; the tastes after it
-                mHandler.postDelayed(this::askLanguageFirstTime, 1500);
+                mHandler.postDelayed(MusicHomeActivity.this::askLanguageFirstTime, 1500);
             } else {
                 mHandler.postDelayed(() -> askTastesFirstTime(), 1500);
             }
