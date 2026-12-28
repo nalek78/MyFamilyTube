@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -88,7 +89,7 @@ public final class FamilyRules implements ContentGate.Rules {
         if (kid.approvedOnly) {
             return kid.isChannelApproved(video.channelId);
         }
-        return !hasBlockedWords(kid, video);
+        return blockedWord(kid, video) == null;
     }
 
     @Override
@@ -109,6 +110,12 @@ public final class FamilyRules implements ContentGate.Rules {
             return false;
         }
         if (!allows(video)) {
+            // For the parents' list (Shorts are not listed: kids never see them)
+            if (!video.isShorts && !normalize(video.getTitle()).contains("#shorts")) {
+                String word = kid.approvedOnly ? null : blockedWord(kid, video);
+                FamilyBlockedLog.add(mContext, kid.name, video.videoId, video.getTitle(), video.getAuthor(),
+                        kid.approvedOnly ? "canal no aprobado" : "palabra «" + word + "»");
+            }
             Toast.makeText(target, kid.approvedOnly
                     ? "Este vídeo no es de un canal aprobado."
                     : "Este vídeo no está disponible en este perfil.", Toast.LENGTH_LONG).show();
@@ -125,12 +132,19 @@ public final class FamilyRules implements ContentGate.Rules {
         return noAccents.toLowerCase(Locale.ROOT);
     }
 
-    private static boolean hasBlockedWords(FamilyProfile kid, Video video) {
+    /** The first blocked word in the title, channel or description, or null. */
+    private static String blockedWord(FamilyProfile kid, Video video) {
         String text = normalize(video.getTitle()) + " " + normalize(video.getAuthor()) + " " + normalize(video.description);
-        if (ADULTS_ONLY.matcher(text).find() || BLOCKED_ALWAYS.matcher(text).find()) {
-            return true;
+        Pattern[] patterns = kid.ageGroup <= FamilyProfile.AGE_5_TO_8
+                ? new Pattern[] {ADULTS_ONLY, BLOCKED_ALWAYS, BLOCKED_YOUNG}
+                : new Pattern[] {ADULTS_ONLY, BLOCKED_ALWAYS};
+        for (Pattern pattern : patterns) {
+            Matcher matcher = pattern.matcher(text);
+            if (matcher.find()) {
+                return matcher.group();
+            }
         }
-        return kid.ageGroup <= FamilyProfile.AGE_5_TO_8 && BLOCKED_YOUNG.matcher(text).find();
+        return null;
     }
 
     private static Pattern blocked(String words, String stems) {

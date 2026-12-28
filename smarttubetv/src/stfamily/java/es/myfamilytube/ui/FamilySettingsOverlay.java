@@ -261,6 +261,8 @@ final class FamilySettingsOverlay {
             hide();
             mCallbacks.openProfiles();
         });
+        link("Vídeos bloqueados", "Los que un niño ha intentado abrir y el control parental ha parado",
+                () -> FamilyPinPad.verify(mActivity, () -> FamilyBlockedDialog.show(mActivity)));
         choice("Pedir PIN para los perfiles de adulto", profiles.hasPin()
                 ? "Así un niño no puede entrar en un perfil de adulto"
                 : "Se activa al crear el primer perfil infantil", new Choice() {
