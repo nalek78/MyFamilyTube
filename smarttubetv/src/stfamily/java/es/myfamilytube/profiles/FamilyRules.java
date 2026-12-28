@@ -15,30 +15,32 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * Parental control for kids profiles: what may appear, what may play, daily time and player buttons.
  * Adults are never filtered (apart from Shorts, which the UI hides for everyone).
  */
 public final class FamilyRules implements ContentGate.Rules {
-    /** Blocked for every kids profile (accents removed, lower case). */
-    private static final String[] BLOCKED_ALWAYS = {
-            "porno", "porn", "xxx", "sexo", "sexy", "sexual", "desnud", "nude", "naked", "erotic", "onlyfans",
-            "hentai", "nsfw", "+18", "18+", "stripper", "striptease", "fetich", "fetish", "lenceria", "lingerie",
-            "twerk", "milf", "escort", "prostitu", "webcam girl", "hot girl", "chicas hot", "sugar daddy",
-            "droga", "cocaina", "cocaine", "marihuana", "heroina", "heroin", "meth", "crack",
-            "suicid", "autolesion", "self harm", "selfharm", "cutting",
-            "gore", "decapit", "tortura", "torture", "masacre", "massacre", "snuff", "violacion", "rape",
-            "asesinato real", "real murder", "muertes reales", "real death", "accidentes graves", "brutal",
-            "apuesta", "apuestas", "casino", "gambling", "betting"
-    };
+    // The text is compared in lower case and without accents. "Words" only count when whole (plural
+    // included): "meth" must not block "something", nor "arma" "farmacia". "Stems" count at the start of
+    // a word: "desnud" also blocks "desnudos".
+    /** Blocked for every kids profile. */
+    private static final Pattern BLOCKED_ALWAYS = blocked(
+            "xxx|sexo|sexy|nude|naked|nsfw|milf|escort|heroina|heroin|meth|crack|cutting|gore|snuff|rape|casino"
+                    + "|betting|brutal|webcam girl|hot girl|chicas hot|sugar daddy|self harm|asesinato real"
+                    + "|real murder|muertes reales|real death|accidentes graves",
+            "porn|sexual|desnud|erotic|onlyfans|hentai|stripper|striptease|fetich|fetish|lenceria|lingerie|twerk"
+                    + "|prostitu|droga|cocaina|cocaine|marihuana|suicid|autolesion|selfharm|decapit|tortur"
+                    + "|masacre|massacre|violacion|apuesta|gambling");
     /** Also blocked up to 8 years old. */
-    private static final String[] BLOCKED_YOUNG = {
-            "terror", "horror", "miedo", "scary", "creepy", "creepypasta", "jumpscare", "susto",
-            "zombi", "zombie", "asesino", "killer", "sangre", "blood", "muerte", "death", "matar", "kill",
-            "pelea", "fight", "arma", "gun", "disparo", "shooting", "guerra", "war", "demonio", "demon",
-            "exorcis", "posesion", "paranormal", "fantasmas reales", "ouija", "bromas pesadas", "prank"
-    };
+    private static final Pattern BLOCKED_YOUNG = blocked(
+            "terror|horror|miedo|scary|creepy|susto|zombi|zombie|killer|blood|muerte|death|matar|matando|kill"
+                    + "|killed|killing|pelea|fight|fighting|arma|gun|disparo|shooting|guerra|war|demonio|demon"
+                    + "|posesion|ouija|prank|fantasmas reales|bromas pesadas",
+            "terrorific|creepypasta|jumpscare|asesin|sangre|sangrient|exorcis|paranormal");
+    /** "+18" and "18+", for every kids profile. */
+    private static final Pattern ADULTS_ONLY = Pattern.compile("(?<![0-9])\\+18(?![0-9])|(?<![0-9])18\\+");
     /** Player buttons hidden while a kid with "hide comments" is watching. */
     private static final int KID_HIDDEN_BUTTONS = PlayerTweaksData.PLAYER_BUTTON_CHAT | PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO;
     private static final String PREFS = "family_rules";
@@ -125,19 +127,14 @@ public final class FamilyRules implements ContentGate.Rules {
 
     private static boolean hasBlockedWords(FamilyProfile kid, Video video) {
         String text = normalize(video.getTitle()) + " " + normalize(video.getAuthor()) + " " + normalize(video.description);
-        if (containsAny(text, BLOCKED_ALWAYS)) {
+        if (ADULTS_ONLY.matcher(text).find() || BLOCKED_ALWAYS.matcher(text).find()) {
             return true;
         }
-        return kid.ageGroup <= FamilyProfile.AGE_5_TO_8 && containsAny(text, BLOCKED_YOUNG);
+        return kid.ageGroup <= FamilyProfile.AGE_5_TO_8 && BLOCKED_YOUNG.matcher(text).find();
     }
 
-    private static boolean containsAny(String text, String[] words) {
-        for (String word : words) {
-            if (text.contains(word)) {
-                return true;
-            }
-        }
-        return false;
+    private static Pattern blocked(String words, String stems) {
+        return Pattern.compile("(?<![a-z0-9])(?:(?:" + words + ")(?:e?s)?(?![a-z0-9])|(?:" + stems + "))");
     }
 
     // ---------------------------------------------------------------- player buttons

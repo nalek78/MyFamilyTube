@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.widget.Toast;
 import android.graphics.Typeface;
+import android.view.WindowManager;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -49,13 +50,18 @@ final class FamilyDiagnosticsDialog {
         // Scroll to the newest lines
         scroll.post(() -> scroll.fullScroll(ScrollView.FOCUS_DOWN));
 
-        new AlertDialog.Builder(activity)
+        AlertDialog shown = new AlertDialog.Builder(activity)
                 .setTitle(FamilyTexts.t("Diagnóstico"))
                 .setView(scroll)
                 .setPositiveButton(FamilyTexts.t("Enviar"), (dialog, which) -> send(activity))
                 .setNeutralButton(FamilyTexts.t("Borrar registro"), (dialog, which) -> diagnostics.clear())
                 .setNegativeButton(FamilyTexts.t("Cerrar"), null)
                 .show();
+
+        // As wide as the screen, so the three buttons fit side by side
+        if (shown.getWindow() != null) {
+            shown.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     /** The whole log (not only what fits on screen) as text: by email, WhatsApp, Drive… */
